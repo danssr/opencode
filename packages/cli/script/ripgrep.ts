@@ -10,9 +10,7 @@ export async function resolveRipgrep(target: {
   readonly arch: string
   readonly abi?: "musl" | "android"
 }) {
-  // x64 Linux has only a musl build, which also runs on glibc; arm64 has one of each.
-  const musl = target.os === "linux" && target.arch === "arm64" && target.abi === "musl"
-  const config = PLATFORM[`${target.arch}-${target.os}${musl ? "-musl" : ""}` as keyof typeof PLATFORM]
+  const config = PLATFORM[ripgrepPlatform(target) as keyof typeof PLATFORM]
   if (!config) return undefined
 
   const signedRoot = process.env.OPENCODE_SIGNED_HELPERS_DIR
@@ -48,6 +46,17 @@ export async function resolveRipgrep(target: {
   await rm(archive)
   if (!(await Bun.file(executable).exists())) throw new Error(`${filename} did not contain ${executable}`)
   return withHash(executable)
+}
+
+// x64 Linux has only a musl build, which also runs on glibc; arm64 has one of each. The aarch64 musl build is
+// statically linked, so Android uses it too rather than the glibc one, which does not run under bionic.
+export function ripgrepPlatform(target: {
+  readonly os: string
+  readonly arch: string
+  readonly abi?: "musl" | "android"
+}) {
+  const musl = target.os === "linux" && target.arch === "arm64" && (target.abi === "musl" || target.abi === "android")
+  return `${target.arch}-${target.os}${musl ? "-musl" : ""}`
 }
 
 async function withHash(file: string) {
