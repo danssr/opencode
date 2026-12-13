@@ -185,7 +185,9 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
   const irohPackage =
     item.os === "darwin" && item.arch === "x64"
       ? undefined
-      : `@number0/iroh-${item.os}-${item.arch}${item.os === "linux" ? `-${item.abi === "musl" ? "musl" : "gnu"}` : item.os === "win32" ? "-msvc" : ""}`
+      : item.abi === "android"
+        ? `@number0/iroh-android-${item.arch}`
+        : `@number0/iroh-${item.os}-${item.arch}${item.os === "linux" ? `-${item.abi === "musl" ? "musl" : "gnu"}` : item.os === "win32" ? "-msvc" : ""}`
   const irohBindingPlugin: BunPlugin = {
     name: "iroh-binding",
     setup(build) {
@@ -246,7 +248,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
       ...(highlights ? { OPENCODE_RELEASE_HIGHLIGHTS: JSON.stringify(highlights) } : {}),
       OPENCODE_LIBC: item.os === "linux" ? `'${item.abi ?? "glibc"}'` : "undefined",
       // FFF_LIBC selects the fff native lib variant: "musl" or "gnu".
-      FFF_LIBC: item.os === "linux" ? `'${item.abi ?? "gnu"}'` : "undefined",
+      FFF_LIBC: item.os === "linux" ? `'${item.abi === "musl" ? "musl" : "gnu"}'` : "undefined",
       ...(item.os === "linux" ? { "process.env.OPENTUI_LIBC": JSON.stringify(item.abi ?? "glibc") } : {}),
     },
   })
