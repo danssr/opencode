@@ -14,11 +14,11 @@ import { buildAppArchive } from "./app-assets"
 import { verifyArtifact, verifySimulationGraph } from "./verify-artifact"
 import { resolveOpencodePty } from "./opencode-pty"
 import { resolveRipgrep } from "./ripgrep"
+import { allTargets, binary, bunAssetName, targetName } from "./target"
 import { NativeArch } from "../../../script/native-arch"
 import { bundledModelsSnapshot, modelsSnapshotPlugin } from "../../core/script/models-snapshot"
 
 const dir = path.resolve(import.meta.dirname, "..")
-const binary = "opencode"
 const outdir = path.resolve(
   dir,
   process.argv.find((arg) => arg.startsWith("--outdir="))?.slice("--outdir=".length) ?? "dist",
@@ -39,26 +39,6 @@ const solidPlugin = createSolidTransformPlugin()
 const highlights = Script.preview ? undefined : embed(process.env.OPENCODE_RELEASE_NOTES)
 const releaseAssets = new Map<string, Promise<Map<string, string>>>()
 const modelsSnapshot = modelsSnapshotPlugin(await bundledModelsSnapshot())
-
-const allTargets: {
-  os: string
-  arch: "arm64" | "x64"
-  abi?: "musl"
-  avx2?: false
-}[] = [
-  { os: "linux", arch: "arm64" },
-  { os: "linux", arch: "x64" },
-  { os: "linux", arch: "x64", avx2: false },
-  { os: "linux", arch: "arm64", abi: "musl" },
-  { os: "linux", arch: "x64", abi: "musl" },
-  { os: "linux", arch: "x64", abi: "musl", avx2: false },
-  { os: "darwin", arch: "arm64" },
-  { os: "darwin", arch: "x64" },
-  { os: "darwin", arch: "x64", avx2: false },
-  { os: "win32", arch: "arm64" },
-  { os: "win32", arch: "x64" },
-  { os: "win32", arch: "x64", avx2: false },
-]
 
 const targets =
   requestedTarget !== undefined
@@ -135,7 +115,7 @@ for (const item of targets) {
   const opencodePty = await resolveOpencodePty({
     platform: item.os,
     arch: item.arch,
-    ...(item.os === "linux" ? { libc: item.abi ?? "glibc" } : {}),
+    ...(item.os === "linux" ? { libc: item.abi === "musl" ? "musl" : "glibc" } : {}),
   })
   const opencodePtyPlugin: BunPlugin = {
     name: "opencode-pty-binary",
@@ -149,7 +129,9 @@ export default { path: file, version: ${JSON.stringify(opencodePty.version)}, sh
       }))
     },
   }
-  const ripgrep = skipRipgrep ? undefined : await resolveRipgrep(item)
+  const ripgrep = skipRipgrep
+    ? undefined
+    : await resolveRipgrep({ os: item.os, arch: item.arch, ...(item.abi === "musl" ? { abi: "musl" } : {}) })
   const ripgrepPlugin: BunPlugin = {
     name: "ripgrep-binary",
     setup(build) {
@@ -281,16 +263,7 @@ async function compileExecutable(item: (typeof allTargets)[number]) {
   const release = process.env.BUN_COMPILE_RELEASE
   if (!release) return
 
-  const platform = item.os === "win32" ? "windows" : item.os
-  const name = [
-    "bun",
-    platform,
-    item.arch === "arm64" ? "aarch64" : item.arch,
-    item.abi,
-    item.avx2 === false ? "baseline" : undefined,
-  ]
-    .filter(Boolean)
-    .join("-")
+  const name = bunAssetName(item)
   const cache = path.join(outdir, ".bun", release)
   const executable = path.join(cache, name, item.os === "win32" ? "bun.exe" : "bun")
   if (await Bun.file(executable).exists()) return executable
@@ -364,16 +337,4 @@ function compileReleaseAssets(release: string) {
     })
   releaseAssets.set(release, pending)
   return pending
-}
-
-function targetName(item: (typeof allTargets)[number]) {
-  return [
-    binary,
-    item.os === "win32" ? "windows" : item.os,
-    item.arch,
-    item.avx2 === false ? "baseline" : undefined,
-    item.abi,
-  ]
-    .filter(Boolean)
-    .join("-")
 }
