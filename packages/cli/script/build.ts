@@ -249,7 +249,16 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
       OPENCODE_LIBC: item.os === "linux" ? `'${item.abi ?? "glibc"}'` : "undefined",
       // FFF_LIBC selects the fff native lib variant: "musl" or "gnu".
       FFF_LIBC: item.os === "linux" ? `'${item.abi === "musl" ? "musl" : "gnu"}'` : "undefined",
-      ...(item.os === "linux" ? { "process.env.OPENTUI_LIBC": JSON.stringify(item.abi ?? "glibc") } : {}),
+      ...(item.os === "linux"
+        ? {
+            // The loader only accepts unset/glibc/musl, and Android has no OpenTUI platform package.
+            "process.env.OPENTUI_LIBC": JSON.stringify(item.abi === "android" ? "musl" : (item.abi ?? "glibc")),
+            // The bionic renderer from script/termux/opentui.sh; PREFIX is only known at runtime.
+            ...(item.abi === "android"
+              ? { "process.env.OPENTUI_LIB_PATH": 'process.env.PREFIX + "/lib/opentui/libopentui.so"' }
+              : {}),
+          }
+        : {}),
     },
   })
 
