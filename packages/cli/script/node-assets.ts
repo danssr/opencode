@@ -20,6 +20,12 @@ export type NodeAsset = {
 }
 
 export async function collectNodeAssets(target: NodeTarget) {
+  // @opentui/core ships no android native asset or parser package, and there is no android node-pty, so the
+  // node distribution has no android support. This also narrows platform to the union OpenTUI accepts.
+  if (target.platform === "android")
+    throw new Error(
+      "The node distribution does not support android; build the bun CLI with the android target instead (script/termux).",
+    )
   const opencodePty = await resolveOpencodePty({
     platform: target.platform,
     arch: target.arch,
