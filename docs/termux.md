@@ -14,7 +14,7 @@ in this repository's CI or on a development host.
 On the Termux device:
 
 ```bash
-pkg install git bun zig rust binutils clang jq openssl
+pkg install git bun zig rust binutils clang jq openssl coreutils
 ```
 
 - `bun` runs the build and tests; the repo pins `bun@1.4.4` (`packageManager`).
@@ -24,6 +24,8 @@ pkg install git bun zig rust binutils clang jq openssl
 - `jq` reads the pinned `@opentui/core` version from `package.json`.
 - `openssl` provides the CA bundle at `$PREFIX/etc/tls/cert.pem`, which the
   launcher exports as `SSL_CERT_FILE`.
+- `coreutils` provides `timeout`, which `script/termux/smoke.sh` uses to bound
+  the TUI startup check (Termux's base install does not include it).
 - `ndk-multilib` is only needed for cross builds of bun-pty from a non-aarch64
   host (see `script/termux/bun-pty.sh`).
 

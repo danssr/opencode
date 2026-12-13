@@ -36,6 +36,7 @@ latest_log() {
 }
 
 command -v "$opencode" >/dev/null || fail "$opencode is not on PATH (run script/termux/install.sh first)"
+command -v timeout >/dev/null || fail "timeout is required (pkg install coreutils)"
 
 echo ">>> $opencode --version"
 "$opencode" --version || fail "--version exited with $? (a SIGSYS crash is 159)"
@@ -50,7 +51,7 @@ log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 echo ">>> starting $opencode for ${timeout_seconds}s"
 set +e
-timeout "$timeout_seconds" "$opencode" </dev/null >"$log" 2>&1
+timeout -k 2 "$timeout_seconds" "$opencode" </dev/null >"$log" 2>&1
 status=$?
 set -e
 

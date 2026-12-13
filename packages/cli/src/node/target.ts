@@ -9,6 +9,10 @@ export function nodeTarget(platform: string, arch: string) {
 
   const targetPlatform = platform as (typeof platforms)[number]
   const targetArch = arch as "arm64" | "x64"
+  // The Node distribution is unsupported on android (node-assets.ts rejects it), so
+  // these package names are not all published for android; the mapping is kept for
+  // the target object's shape and pinned by target.test.ts.
+
   const nodePtyPackage = `@lydell/node-pty-${targetPlatform}-${targetArch}`
   const parcelWatcherPackage = `@parcel/watcher-${targetPlatform}-${targetArch}${targetPlatform === "linux" ? "-glibc" : ""}`
   const fffPackage = `@ff-labs/fff-bin-${targetPlatform}-${targetArch}${targetPlatform === "linux" ? "-gnu" : ""}`

@@ -138,7 +138,7 @@ if [ ! -f /system/bin/linker64 ] && [ "$do_install" != true ]; then
 fi
 mkdir -p "$dest_dir"
 if [ -f "$dest" ]; then
-  backup="$dest.glibc-$(date +%Y%m%d%H%M%S)"
+  backup="$dest.$(date +%Y%m%d%H%M%S).bak"
   cp -p "$dest" "$backup"
   echo ">>> Backed up the previous library to $backup (restore: cp '$backup' '$dest')"
 fi
