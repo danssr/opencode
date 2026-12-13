@@ -55,7 +55,8 @@ const targets =
 if (!targets.length) throw new Error(`Unknown build target: ${requestedTarget}`)
 
 // Bun 1.4.4 skips native packages for the other libc by default, but the musl targets need them.
-// Android is another ABI Bun skips, so request its native packages when that target is built.
+// Android is another ABI Bun skips, so request its native packages when that target is built. Iroh only appears
+// as an optional dependency of `@number0/iroh`, which Bun does not link for android, so it is named explicitly.
 const nativePackages = [
   `@opentui/core@${pkg.dependencies["@opentui/core"]}`,
   `@opencode/pty@${pkg.dependencies["@opencode/pty"]}`,
@@ -63,6 +64,7 @@ const nativePackages = [
     ? [
         `@parcel/watcher-android-arm64@${corePkg.optionalDependencies["@parcel/watcher-android-arm64"]}`,
         `@ff-labs/fff-bin-android-arm64@${pkg.devDependencies["@ff-labs/fff-bin-android-arm64"]}`,
+        `@number0/iroh-android-arm64@${corePkg.optionalDependencies["@number0/iroh"]}`,
       ]
     : []),
 ]

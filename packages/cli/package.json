@@ -41,7 +41,6 @@
     "@opentui/solid": "catalog:",
     "@opentunnel/client": "0.6.2",
     "@parcel/watcher": "2.5.1",
-    "@parcel/watcher-android-arm64": "2.5.1",
     "@silvia-odwyer/photon-node": "0.3.4",
     "diff": "catalog:",
     "effect": "catalog:",
