@@ -1,4 +1,4 @@
-const platforms = ["darwin", "linux", "win32"] as const
+const platforms = ["darwin", "linux", "android", "win32"] as const
 
 export type NodeTarget = ReturnType<typeof nodeTarget>
 
