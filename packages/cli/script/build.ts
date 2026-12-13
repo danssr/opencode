@@ -9,6 +9,7 @@ import { embed } from "@opencode/script/highlights"
 import { createSolidTransformPlugin } from "@opentui/solid/bun-plugin"
 import type { BunPlugin } from "bun"
 import pkg from "../package.json"
+import corePkg from "../../core/package.json"
 import { discoverPluginRuntimeSpecifiers, pluginRuntimeLoaderCode } from "@opencode/plugin/runtime-modules"
 import { buildAppArchive } from "./app-assets"
 import { verifyArtifact, verifySimulationGraph } from "./verify-artifact"
@@ -54,8 +55,18 @@ const targets =
 if (!targets.length) throw new Error(`Unknown build target: ${requestedTarget}`)
 
 // Bun 1.4.4 skips native packages for the other libc by default, but the musl targets need them.
-if (!skipInstall)
-  await $`bun install --os="*" --cpu="*" --libc="*" @opentui/core@${pkg.dependencies["@opentui/core"]} @opencode/pty@${pkg.dependencies["@opencode/pty"]}`
+// Android is another ABI Bun skips, so request its native packages when that target is built.
+const nativePackages = [
+  `@opentui/core@${pkg.dependencies["@opentui/core"]}`,
+  `@opencode/pty@${pkg.dependencies["@opencode/pty"]}`,
+  ...(targets.some((item) => item.abi === "android")
+    ? [
+        `@parcel/watcher-android-arm64@${corePkg.optionalDependencies["@parcel/watcher-android-arm64"]}`,
+        `@ff-labs/fff-bin-android-arm64@${pkg.devDependencies["@ff-labs/fff-bin-android-arm64"]}`,
+      ]
+    : []),
+]
+if (!skipInstall) await $`bun install --os="*" --cpu="*" --libc="*" ${nativePackages}`
 const appArchive = path.join(dir, ".cache", "bun-app-archive.bin")
 await Bun.write(appArchive, await buildAppArchive(Script.channel, Script.version, { skipBuild: skipWebUi }))
 const appAssetsPlugin: BunPlugin = {
