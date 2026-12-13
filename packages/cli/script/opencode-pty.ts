@@ -12,7 +12,7 @@ export type OpencodePtyAsset = {
 type Target = {
   readonly platform: string
   readonly arch: string
-  readonly libc?: "glibc" | "musl"
+  readonly libc?: "glibc" | "musl" | "android"
 }
 
 const core = createRequire(path.resolve(import.meta.dirname, "../../core/package.json"))

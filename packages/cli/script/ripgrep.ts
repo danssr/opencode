@@ -5,7 +5,11 @@ import path from "node:path"
 import { extraction, PLATFORM, VERSION } from "../../core/src/ripgrep/release"
 
 // ripgrep is dual-licensed under the Unlicense and MIT, so the release executables can carry it unmodified.
-export async function resolveRipgrep(target: { readonly os: string; readonly arch: string; readonly abi?: "musl" }) {
+export async function resolveRipgrep(target: {
+  readonly os: string
+  readonly arch: string
+  readonly abi?: "musl" | "android"
+}) {
   // x64 Linux has only a musl build, which also runs on glibc; arm64 has one of each.
   const musl = target.os === "linux" && target.arch === "arm64" && target.abi === "musl"
   const config = PLATFORM[`${target.arch}-${target.os}${musl ? "-musl" : ""}` as keyof typeof PLATFORM]
