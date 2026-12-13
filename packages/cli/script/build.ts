@@ -14,7 +14,7 @@ import { buildAppArchive } from "./app-assets"
 import { verifyArtifact, verifySimulationGraph } from "./verify-artifact"
 import { resolveOpencodePty } from "./opencode-pty"
 import { resolveRipgrep } from "./ripgrep"
-import { allTargets, binary, bunAssetName, targetName } from "./target"
+import { allTargets, binary, bunAssetName, compileTarget, targetName } from "./target"
 import { NativeArch } from "../../../script/native-arch"
 import { bundledModelsSnapshot, modelsSnapshotPlugin } from "../../core/script/models-snapshot"
 
@@ -209,7 +209,8 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
       autoloadDotenv: false,
       autoloadTsconfig: true,
       autoloadPackageJson: true,
-      target: target.replace(binary, "bun") as Bun.Build.CompileTarget,
+      // Bun spells arm64 as aarch64 in compile targets, so derive it from the Bun asset name.
+      target: compileTarget(item) as Bun.Build.CompileTarget,
       ...(executablePath ? { executablePath } : {}),
       outfile: path.join(outdir, name, "bin", binary),
       execArgv: [

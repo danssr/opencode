@@ -47,3 +47,8 @@ export function bunAssetName(item: (typeof allTargets)[number]) {
     .filter(Boolean)
     .join("-")
 }
+
+// Bun spells arm64 as aarch64 in compile targets, so the compile target is the Bun asset name.
+export function compileTarget(item: (typeof allTargets)[number]) {
+  return bunAssetName(item)
+}

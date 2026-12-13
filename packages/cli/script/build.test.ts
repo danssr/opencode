@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { androidTarget, bunAssetName, targetName } from "./target.ts"
+import { androidTarget, bunAssetName, compileTarget, targetName } from "./target.ts"
 
 describe("android target", () => {
   test("is named like the linux target with the android abi", () => {
@@ -7,6 +7,10 @@ describe("android target", () => {
   })
   test("derives Bun's android base asset name", () => {
     expect(bunAssetName(androidTarget)).toBe("bun-linux-aarch64-android")
+  })
+  test("compiles with the canonical aarch64 android target", () => {
+    expect(compileTarget(androidTarget)).toBe(bunAssetName(androidTarget))
+    expect(compileTarget(androidTarget)).toBe("bun-linux-aarch64-android")
   })
 })
 
