@@ -1,5 +1,5 @@
 import { $ } from "bun"
-import { describe, expect } from "bun:test"
+import { describe, expect, test } from "bun:test"
 import fs from "fs/promises"
 import path from "path"
 import { Deferred, Duration, Effect, Fiber, Layer, Logger, Option, Schedule, Stream } from "effect"
@@ -11,7 +11,7 @@ import { Bus } from "@opencode/core/bus"
 import { FSUtil } from "@opencode/util/fs-util"
 import { LocationWatcher } from "@opencode/core/filesystem/location-watcher"
 import { LocationWatcherPolicy } from "@opencode/core/filesystem/location-watcher-policy"
-import { Watcher } from "@opencode/core/filesystem/watcher"
+import { Watcher, backendForPlatform } from "@opencode/core/filesystem/watcher"
 import { FileSystem } from "@opencode/schema/filesystem"
 import { Document, Event, Info, type Entry } from "@opencode/schema/config"
 import { Location } from "@opencode/core/location"
@@ -52,6 +52,15 @@ function countingNative() {
   }
   return { native, counts }
 }
+
+describe("watcher backend", () => {
+  test("android uses inotify", () => {
+    expect(backendForPlatform("android")).toBe("inotify")
+  })
+  test("linux still uses inotify", () => {
+    expect(backendForPlatform("linux")).toBe("inotify")
+  })
+})
 
 describe("Watcher lifecycle", () => {
   it.live("ends the stream without logging an error when the watched directory is missing", () => {

@@ -167,7 +167,10 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
       )
     },
   }
-  const parcelWatcherPackage = `@parcel/watcher-${item.os}-${item.arch}${item.os === "linux" ? `-${item.abi ?? "glibc"}` : ""}`
+  const parcelWatcherPackage =
+    item.abi === "android"
+      ? `@parcel/watcher-android-${item.arch}`
+      : `@parcel/watcher-${item.os}-${item.arch}${item.os === "linux" ? `-${item.abi ?? "glibc"}` : ""}`
   const parcelWatcherPlugin: BunPlugin = {
     name: "parcel-watcher-binding",
     setup(build) {

@@ -7,8 +7,10 @@ declare const OPENCODE_LIBC: string | undefined
 export default function load() {
   const require = createRequire(import.meta.url)
   const libc = typeof OPENCODE_LIBC === "undefined" ? undefined : OPENCODE_LIBC
-  return require(
-    process.env.OPENCODE_PARCEL_WATCHER_PATH ??
-      `@parcel/watcher-${process.platform}-${process.arch}${process.platform === "linux" ? `-${libc || "glibc"}` : ""}`,
-  )
+  // Android has no libc suffix: @parcel/watcher-android-arm64 is the only binding.
+  const binding =
+    process.platform === "android"
+      ? "@parcel/watcher-android-arm64"
+      : `@parcel/watcher-${process.platform}-${process.arch}${process.platform === "linux" ? `-${libc || "glibc"}` : ""}`
+  return require(process.env.OPENCODE_PARCEL_WATCHER_PATH ?? binding)
 }

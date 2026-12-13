@@ -22,11 +22,14 @@ const watcher = lazy((): typeof ParcelWatcher | undefined => {
   }
 })
 
-function getBackend() {
-  if (process.platform === "win32") return "windows"
-  if (process.platform === "darwin") return "fs-events"
-  if (process.platform === "linux") return "inotify"
+export function backendForPlatform(platform: string) {
+  if (platform === "win32") return "windows"
+  if (platform === "darwin") return "fs-events"
+  if (platform === "linux") return "inotify"
+  if (platform === "android") return "inotify"
 }
+
+const getBackend = () => backendForPlatform(process.platform)
 
 export const hasNativeBinding = () => !!watcher()
 export type Update = ParcelWatcher.Event
