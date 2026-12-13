@@ -252,11 +252,8 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
       ...(item.os === "linux"
         ? {
             // The loader only accepts unset/glibc/musl, and Android has no OpenTUI platform package.
+            // OPENTUI_LIB_PATH is exported by the Termux launcher (script/termux/launcher.sh).
             "process.env.OPENTUI_LIBC": JSON.stringify(item.abi === "android" ? "musl" : (item.abi ?? "glibc")),
-            // The bionic renderer from script/termux/opentui.sh; PREFIX is only known at runtime.
-            ...(item.abi === "android"
-              ? { "process.env.OPENTUI_LIB_PATH": 'process.env.PREFIX + "/lib/opentui/libopentui.so"' }
-              : {}),
           }
         : {}),
     },
