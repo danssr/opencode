@@ -9,10 +9,23 @@
 # the matching bun-pty git tag.
 #
 # Cross builds (x86_64 host) also work with either the Android NDK (set NDK)
-# or Termux's rust-lld plus the bionic sysroot from ndk-multilib.
+# or Termux's rust-lld plus the bionic sysroot from ndk-multilib. On a non-bionic
+# host the build is not installed unless --install is given (the previous library
+# is backed up first), because node_modules' librust_pty_arm64.so is also what the
+# linux-arm64 (glibc) CLI build embeds.
 set -euo pipefail
 
 : "${PREFIX:?PREFIX is not set}"
+
+# Cross builds write into the same node_modules slot that the linux-arm64
+# (glibc) target embeds, so installing there needs an explicit --install.
+do_install=false
+for arg in "$@"; do
+  case "$arg" in
+    --install) do_install=true ;;
+    *) echo "error: unknown argument: $arg (usage: $0 [--install])" >&2; exit 2 ;;
+  esac
+done
 
 script_dir=$(cd "$(dirname "$0")" && pwd)
 repo_root=$(cd "$script_dir/../.." && pwd)
@@ -116,8 +129,20 @@ exports=$(readelf --dyn-syms "$built" | grep -c ' bun_pty_' || true)
 [ "$exports" -ge 8 ] || { echo "error: expected 8 bun_pty_* exports, found $exports" >&2; exit 1; }
 
 dest_dir="$install_dir/rust-pty/target/release"
+dest="$dest_dir/librust_pty_arm64.so"
+if [ ! -f /system/bin/linker64 ] && [ "$do_install" != true ]; then
+  echo ">>> Built $built (bionic aarch64)"
+  echo ">>> Not installed: this is not a bionic host and --install was not given."
+  echo ">>> Re-run with --install to replace $dest (the glibc arm64 library is backed up)."
+  exit 0
+fi
 mkdir -p "$dest_dir"
-install -m 0755 "$built" "$dest_dir/librust_pty_arm64.so"
-echo ">>> Installed $dest_dir/librust_pty_arm64.so"
+if [ -f "$dest" ]; then
+  backup="$dest.glibc-$(date +%Y%m%d%H%M%S)"
+  cp -p "$dest" "$backup"
+  echo ">>> Backed up the previous library to $backup (restore: cp '$backup' '$dest')"
+fi
+install -m 0755 "$built" "$dest"
+echo ">>> Installed $dest"
 echo ">>> NEEDED: $(printf '%s ' "$needed")"
-echo ">>> Run opencode (or rebuild the CLI) so it loads the bionic library."
+echo ">>> Rebuild the CLI to embed it (the .so is bundled at compile time); dev mode picks it up directly."
