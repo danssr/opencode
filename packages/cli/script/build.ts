@@ -144,7 +144,7 @@ export default { path: file, version: ${JSON.stringify(opencodePty.version)}, sh
   }
   const ripgrep = skipRipgrep
     ? undefined
-    : await resolveRipgrep({ os: item.os, arch: item.arch, ...(item.abi === "musl" ? { abi: "musl" } : {}) })
+    : await resolveRipgrep({ os: item.os, arch: item.arch, ...(item.abi ? { abi: item.abi } : {}) })
   const ripgrepPlugin: BunPlugin = {
     name: "ripgrep-binary",
     setup(build) {
