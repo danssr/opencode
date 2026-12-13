@@ -5,7 +5,7 @@ set -euo pipefail
 : "${PREFIX:?PREFIX is not set}"
 
 script_dir=$(cd "$(dirname "$0")" && pwd)
-binary="$script_dir/../../packages/cli/dist/opencode-linux-arm64-android/bin/opencode"
+binary="$script_dir/../../packages/cli/dist/cli-linux-arm64-android/bin/opencode"
 
 mkdir -p "$PREFIX/bin"
 cp "$binary" "$PREFIX/bin/opencode.bin"

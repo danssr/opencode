@@ -41,7 +41,7 @@ bun install
 
 The build target is `linux-arm64-android` (the compile target is Bun's
 `bun-linux-aarch64-android`). The output is
-`packages/cli/dist/opencode-linux-arm64-android/bin/opencode`.
+`packages/cli/dist/cli-linux-arm64-android/bin/opencode`.
 
 Native pieces first, on the device, after `bun install`:
 
