@@ -1,7 +1,15 @@
 # OpenCode native for Termux/Android: design
 
 Date: 2026-12-13
-Status: draft, awaiting approval
+Status: host-verifiable work is done (Tasks 1-10); on-device verification is
+pending. Remaining, on a Termux device, per `docs/termux.md`:
+
+- [ ] build `libopentui.so` (`script/termux/opentui.sh`) and bun-pty (`script/termux/bun-pty.sh`)
+- [ ] build the android CLI and install it (`script/termux/install.sh`)
+- [ ] `script/termux/smoke.sh`: no seccomp trap, watcher started
+- [ ] TUI startup, prompt round-trip, shell tool (PTY), file edit + watcher event, web fetch, `opencode service status`
+
+No on-device result has been recorded yet.
 Fork: `danssr/opencode-native` (fork of `anomalyco/opencode`, default branch `dev`)
 Work branch: `android-native`
 
