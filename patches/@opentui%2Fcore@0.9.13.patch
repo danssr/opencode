@@ -1,0 +1,39 @@
+Patch @opentui/core@0.9.13 (the version pinned in the root catalog):
+check OPENTUI_LIB_PATH before computing the native asset descriptor, so
+Android (which has no OpenTUI platform package) can load the bionic
+libopentui.so that script/termux/opentui.sh installs.
+
+diff --git a/chunk-bun-psrb5060.js b/chunk-bun-psrb5060.js
+index adb0c27..0eff4db 100644
+--- a/chunk-bun-psrb5060.js
++++ b/chunk-bun-psrb5060.js
+@@ -6028,10 +6028,11 @@ function resolveTreeSitterWasm() {
+   return resolveBundledFilePath2(TREE_SITTER_WASM_ASSET_KEY, () => import("web-tree-sitter/tree-sitter.wasm", { with: { type: "wasm" } }), () => import.meta.resolve(TREE_SITTER_WASM_ASSET_KEY), import.meta.url);
+ }
+ async function resolveNativeLibraryPath() {
+-  const asset = getNativeAssetDescriptor(getCurrentNodeAssetTarget());
++  // Android has no OpenTUI platform package, so an explicit path is checked before the descriptor.
+   if (process.env.OPENTUI_LIB_PATH) {
+     return resolve2(process.env.OPENTUI_LIB_PATH);
+   }
++  const asset = getNativeAssetDescriptor(getCurrentNodeAssetTarget());
+   const configuredPath = resolveAssetRootPath(asset.key);
+   if (configuredPath !== undefined) {
+     return configuredPath;
+diff --git a/chunk-node-2kafthqr.js b/chunk-node-2kafthqr.js
+index e51e394..d7f6338 100644
+--- a/chunk-node-2kafthqr.js
++++ b/chunk-node-2kafthqr.js
+@@ -6037,10 +6037,11 @@ function resolveTreeSitterWasm() {
+   return Promise.resolve(resolveAssetPath(TREE_SITTER_WASM_ASSET_KEY, () => new URL(import.meta.resolve(TREE_SITTER_WASM_ASSET_KEY))));
+ }
+ async function resolveNativeLibraryPath() {
+-  const asset = getNativeAssetDescriptor(getCurrentNodeAssetTarget());
++  // Android has no OpenTUI platform package, so an explicit path is checked before the descriptor.
+   if (process.env.OPENTUI_LIB_PATH) {
+     return resolve2(process.env.OPENTUI_LIB_PATH);
+   }
++  const asset = getNativeAssetDescriptor(getCurrentNodeAssetTarget());
+   const configuredPath = resolveAssetRootPath(asset.key);
+   if (configuredPath !== undefined) {
+     return configuredPath;

@@ -857,6 +857,7 @@
   ],
   "patchedDependencies": {
     "@ai-sdk/openai-compatible@2.0.41": "patches/@ai-sdk%2Fopenai-compatible@2.0.41.patch",
+    "@opentui/core@0.9.13": "patches/@opentui%2Fcore@0.9.13.patch",
     "@modelcontextprotocol/client@2.4.0": "patches/@modelcontextprotocol%2Fclient@2.4.0.patch",
     "gcp-metadata@8.1.2": "patches/gcp-metadata@8.1.2.patch",
     "bun-pty@0.4.11": "patches/bun-pty@0.4.11.patch",
