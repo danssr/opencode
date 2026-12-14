@@ -27,6 +27,9 @@ wrapper="$PREFIX/bin/opencode.new.$$"
 trap 'rm -f "$wrapper"' EXIT
 cat > "$wrapper" <<EOF
 #!$PREFIX/bin/bash
+if [ -f "$PREFIX/lib/opencode/opencode-pty" ]; then
+  export OPENCODE_PTY_BIN="\${OPENCODE_PTY_BIN:-$PREFIX/lib/opencode/opencode-pty}"
+fi
 exec "$PREFIX/bin/opencode-launcher" "$PREFIX/bin/opencode.bin" "\$@"
 EOF
 chmod 755 "$wrapper"

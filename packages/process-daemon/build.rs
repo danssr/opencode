@@ -7,6 +7,7 @@ fn main() {
     println!("cargo:rerun-if-changed=ghostty-revision");
     println!("cargo:rerun-if-changed=src/ghostty/ffi.rs");
     println!("cargo:rerun-if-env-changed=GHOSTTY_SOURCE_DIR");
+    println!("cargo:rerun-if-env-changed=GHOSTTY_LIBC_FILE");
     println!("cargo:rerun-if-env-changed=OPENCODE_ZIG_CPU");
 
     let revision = include_str!("ghostty-revision").trim();
@@ -104,12 +105,18 @@ fn main() {
     }
     build.arg("--prefix").arg(&install);
     build.arg("--cache-dir").arg(out.join("zig-cache"));
+    // Cross libc (for example a Termux bionic sysroot) for targets Zig cannot
+    // find on its own; the file lists include, crt and library directories.
+    if let Some(libc) = env::var_os("GHOSTTY_LIBC_FILE") {
+        build.arg("--libc").arg(libc);
+    }
     if env::var("HOST").as_deref() != Ok(target.as_str()) {
         let zig_target = match target.as_str() {
             "x86_64-unknown-linux-gnu" => "x86_64-linux-gnu",
             "aarch64-unknown-linux-gnu" => "aarch64-linux-gnu",
             "x86_64-unknown-linux-musl" => "x86_64-linux-musl",
             "aarch64-unknown-linux-musl" => "aarch64-linux-musl",
+            "aarch64-linux-android" => "aarch64-linux-android",
             "x86_64-apple-darwin" => "x86_64-macos",
             "aarch64-apple-darwin" => "aarch64-macos",
             "x86_64-pc-windows-msvc" => "x86_64-windows-msvc",

@@ -20,6 +20,7 @@ base=https://github.com/$repo/releases/download/$tag
 sha_opentui=bd9ff71d94235594babe28376da6cced66cc5b0610ebd9d90820463cd5013322
 sha_bun_pty=6463dd69eb459f433c9d3bc0a96276613a3182f801ec05f5dd4df84acae3a0ef
 sha_cli=868850a44ce462ac0fe431a07e49ed675384bffd780ad49b818c6870f1b142e0
+sha_pty=d7f5a2bdcc2ea308f52eebf59bad3b7a526dee28df1b88bca08efb039971f754
 
 refresh=false
 for arg in "$@"; do
@@ -48,6 +49,7 @@ command -v xz >/dev/null || { echo "error: xz is required (pkg install xz-utils)
 
 fetch libopentui.so "$sha_opentui"
 fetch librust_pty_arm64.so "$sha_bun_pty"
+fetch opencode-pty-android-arm64 "$sha_pty"
 fetch opencode-linux-arm64-android.xz "$sha_cli"
 
 echo ">>> Installing the OpenTUI renderer"
@@ -60,6 +62,11 @@ pty_dir=$(find "$repo_root" -type d -path '*/bun-pty/rust-pty/target/release' 2>
 [ -n "$pty_dir" ] || { echo "error: bun-pty not found under $repo_root; run 'bun install' there first" >&2; exit 1; }
 cp "$work/librust_pty_arm64.so" "$pty_dir/librust_pty_arm64.so"
 chmod 755 "$pty_dir/librust_pty_arm64.so"
+
+echo ">>> Installing the persistent PTY daemon"
+mkdir -p "$PREFIX/lib/opencode"
+cp "$work/opencode-pty-android-arm64" "$PREFIX/lib/opencode/opencode-pty"
+chmod 755 "$PREFIX/lib/opencode/opencode-pty"
 
 echo ">>> Installing the CLI"
 mkdir -p "$repo_root/packages/cli/dist/cli-linux-arm64-android/bin"

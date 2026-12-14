@@ -5,6 +5,7 @@
 #   OPENCODE_BIN       CLI binary   (default packages/cli/dist/cli-linux-arm64-android/bin/opencode)
 #   LIBOPENTUI_SO      renderer     (default $PREFIX/lib/opentui/libopentui.so)
 #   LIBRUST_PTY_SO     bun-pty lib  (default: the bun-pty release slot under node_modules)
+#   OPENCODE_PTY_BIN   PTY daemon   (default $PREFIX/lib/opencode/opencode-pty)
 #   OPENCODE_DEB_VERSION   default: the root package.json version
 #   OPENCODE_DEB_REVISION  default: 1
 #   OPENCODE_DEB_OUTPUT    default: <repo>/dist
@@ -24,6 +25,7 @@ maintainer=${OPENCODE_DEB_MAINTAINER:-danssr <danssr@users.noreply.github.com>}
 binary=${OPENCODE_BIN:-$repo_root/packages/cli/dist/cli-linux-arm64-android/bin/opencode}
 opentui=${LIBOPENTUI_SO:-${PREFIX:-}/lib/opentui/libopentui.so}
 rust_pty=${LIBRUST_PTY_SO:-$(find "$repo_root/node_modules/.bun" -maxdepth 6 -type f -path '*/bun-pty/rust-pty/target/release/librust_pty_arm64.so' 2>/dev/null | head -1)}
+pty_bin=${PTY_BIN:-${PREFIX:-}/lib/opencode/opencode-pty}
 
 command -v dpkg-deb >/dev/null || { echo "error: dpkg-deb is required (pkg install dpkg)" >&2; exit 1; }
 [ -f "$binary" ] || { echo "error: CLI binary not found: $binary (set OPENCODE_BIN)" >&2; exit 1; }
@@ -42,12 +44,20 @@ if [ -n "$rust_pty" ] && [ -f "$rust_pty" ]; then
 else
   echo ">>> warning: no librust_pty_arm64.so found; the terminal will fail unless BUN_PTY_LIB is set" >&2
 fi
+if [ -n "$pty_bin" ] && [ -f "$pty_bin" ]; then
+  cp "$pty_bin" "$root/lib/opencode/opencode-pty"
+else
+  echo ">>> warning: no opencode-pty found; persistent PTYs will fall back unless OPENCODE_PTY_BIN is set" >&2
+fi
 
 cat >"$root/bin/opencode" <<EOF
 #!$termux_prefix/bin/bash
 # Installed by the opencode Termux package.
 if [ -f "$termux_prefix/lib/opencode/librust_pty_arm64.so" ]; then
   export BUN_PTY_LIB="\${BUN_PTY_LIB:-$termux_prefix/lib/opencode/librust_pty_arm64.so}"
+fi
+if [ -f "$termux_prefix/lib/opencode/opencode-pty" ]; then
+  export OPENCODE_PTY_BIN="\${OPENCODE_PTY_BIN:-$termux_prefix/lib/opencode/opencode-pty}"
 fi
 exec "$termux_prefix/bin/opencode-launcher" "$termux_prefix/bin/opencode.bin" "\$@"
 EOF
