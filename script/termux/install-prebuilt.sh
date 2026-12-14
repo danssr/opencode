@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Installs OpenCode for Termux from the prebuilt artifacts in the single
 # GitHub release, so nothing is compiled on the device:
-#   https://github.com/danssr/opencode-native/releases/tag/termux-native
+#   https://github.com/danssr/opencode/releases/tag/termux-native
 #
 # Requires: git clone of this fork with `bun install` done once (for node_modules),
 # curl, sha256sum and PREFIX (set by Termux).
@@ -12,7 +12,7 @@ set -euo pipefail
 
 : "${PREFIX:?PREFIX is not set}"
 
-repo=danssr/opencode-native
+repo=danssr/opencode
 tag=termux-native
 base=https://github.com/$repo/releases/download/$tag
 

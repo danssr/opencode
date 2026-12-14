@@ -1,6 +1,6 @@
 # OpenCode on Termux/Android
 
-This fork (`danssr/opencode-native`) builds the real OpenCode CLI natively for
+This fork (`danssr/opencode`) builds the real OpenCode CLI natively for
 Termux on Android aarch64 (bionic libc): no proot, no glibc runner. The build is
 the stock Bun-compiled CLI plus an android target, bionic native modules, a
 bionic OpenTUI renderer and a launcher that sets the Termux environment.
@@ -32,7 +32,7 @@ pkg install git bun zig rust binutils clang jq openssl coreutils
 Clone the fork and the upstream remote used for rebasing:
 
 ```bash
-git clone https://github.com/danssr/opencode-native
+git clone https://github.com/danssr/opencode opencode-native
 cd opencode-native
 git remote add upstream https://github.com/anomalyco/opencode
 git checkout android-native
@@ -41,7 +41,7 @@ bun install
 
 ## Prebuilt install (no compilation on the device)
 
-The release page <https://github.com/danssr/opencode-native/releases/tag/termux-native>
+The release page <https://github.com/danssr/opencode/releases/tag/termux-native>
 holds prebuilt bionic artifacts (OpenTUI renderer, bun-pty library, CLI binary).
 After `bun install` once for `node_modules`:
 
