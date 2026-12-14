@@ -20,6 +20,7 @@ export default Runtime.handler(
     const updater = yield* Updater.Service
     const method = yield* updater.method()
     const removal = method ? updater.removal(method) : undefined
+    if (Updater.termux) log.info("Remove the package with: pkg uninstall opencode")
     // Data, config, and state hold sessions, credentials, settings, and prompt history; uninstall only removes the cache.
     // All channels share the cache. Stop background services before deleting it.
     // Read registrations directly: ServiceConfig.options() can migrate files even during a dry run.
@@ -37,7 +38,8 @@ export default Runtime.handler(
     shell.forEach((file) => log.info(`  Shell PATH: ${file}`))
     if (removal) log.info(`  Package: ${removal.command.join(" ")}`)
     if (method === "curl") log.info(`  Binary (manual removal): ${process.execPath}`)
-    if (!method) log.warn("Could not detect the installation method. Remove the installation manually after cleanup.")
+    if (!method && !Updater.termux)
+      log.warn("Could not detect the installation method. Remove the installation manually after cleanup.")
 
     if (input.dryRun) {
       log.warn("Dry run - no changes made")

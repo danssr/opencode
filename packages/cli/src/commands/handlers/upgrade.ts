@@ -12,6 +12,15 @@ export default Runtime.handler(
   Effect.fn("cli.upgrade")(
     function* (input) {
       intro("Upgrade")
+      if (Updater.termux)
+        return yield* Effect.fail(
+          new Updater.UpgradeError({
+            title: "OpenCode is managed by the Termux package",
+            detail: "Termux installed OpenCode with pkg, which keeps its own record of the installed version.",
+            command: "pkg upgrade opencode",
+            retry: "Run the command above, then restart OpenCode.",
+          }),
+        )
       const updater = yield* Updater.Service
       const method = Option.getOrUndefined(input.method) ?? (yield* updater.method())
       if (!method)
