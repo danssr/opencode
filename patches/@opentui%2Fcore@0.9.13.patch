@@ -1,13 +1,25 @@
 Patch @opentui/core@0.9.13 (the version pinned in the root catalog):
 check OPENTUI_LIB_PATH before computing the native asset descriptor, so
 Android (which has no OpenTUI platform package) can load the bionic
-libopentui.so that script/termux/opentui.sh installs.
+libopentui.so that script/termux/opentui.sh installs; and keep tagged
+(top-byte) bionic pointers as bigint instead of rejecting them.
 
 diff --git a/chunk-bun-psrb5060.js b/chunk-bun-psrb5060.js
-index adb0c27..0eff4db 100644
+index adb0c27..82a1d87 100644
 --- a/chunk-bun-psrb5060.js
 +++ b/chunk-bun-psrb5060.js
-@@ -6028,10 +6028,11 @@ function resolveTreeSitterWasm() {
+@@ -2788,7 +2788,9 @@ function toSafeNumberPointer(pointer) {
+     throw new Error(POINTER_NEGATIVE);
+   }
+   if (pointer > BigInt(Number.MAX_SAFE_INTEGER)) {
+-    throw new Error(POINTER_UNSAFE);
++    // Bionic may tag heap pointers in the top byte. A JS number cannot hold
++    // them exactly, but Bun's FFI accepts bigint pointers, so keep it intact.
++    return pointer;
+   }
+   return Number(pointer);
+ }
+@@ -6028,10 +6030,11 @@ function resolveTreeSitterWasm() {
    return resolveBundledFilePath2(TREE_SITTER_WASM_ASSET_KEY, () => import("web-tree-sitter/tree-sitter.wasm", { with: { type: "wasm" } }), () => import.meta.resolve(TREE_SITTER_WASM_ASSET_KEY), import.meta.url);
  }
  async function resolveNativeLibraryPath() {
@@ -21,10 +33,21 @@ index adb0c27..0eff4db 100644
    if (configuredPath !== undefined) {
      return configuredPath;
 diff --git a/chunk-node-2kafthqr.js b/chunk-node-2kafthqr.js
-index e51e394..d7f6338 100644
+index e51e394..e4cf3d2 100644
 --- a/chunk-node-2kafthqr.js
 +++ b/chunk-node-2kafthqr.js
-@@ -6037,10 +6037,11 @@ function resolveTreeSitterWasm() {
+@@ -2826,7 +2826,9 @@ function toSafeNumberPointer(pointer) {
+     throw new Error(POINTER_NEGATIVE);
+   }
+   if (pointer > BigInt(Number.MAX_SAFE_INTEGER)) {
+-    throw new Error(POINTER_UNSAFE);
++    // Bionic may tag heap pointers in the top byte. A JS number cannot hold
++    // them exactly, but Bun's FFI accepts bigint pointers, so keep it intact.
++    return pointer;
+   }
+   return Number(pointer);
+ }
+@@ -6037,10 +6039,11 @@ function resolveTreeSitterWasm() {
    return Promise.resolve(resolveAssetPath(TREE_SITTER_WASM_ASSET_KEY, () => new URL(import.meta.resolve(TREE_SITTER_WASM_ASSET_KEY))));
  }
  async function resolveNativeLibraryPath() {
