@@ -1,11 +1,12 @@
 Patch @opentui/core@0.9.13 (the version pinned in the root catalog):
 check OPENTUI_LIB_PATH before computing the native asset descriptor, so
 Android (which has no OpenTUI platform package) can load the bionic
-libopentui.so that script/termux/opentui.sh installs; and keep tagged
-(top-byte) bionic pointers as bigint instead of rejecting them.
+libopentui.so that script/termux/opentui.sh installs; keep tagged
+(top-byte) bionic pointers as bigint instead of rejecting them; and skip
+the image-resolution native call when the terminal reports no pixel size.
 
 diff --git a/chunk-bun-psrb5060.js b/chunk-bun-psrb5060.js
-index adb0c27..82a1d87 100644
+index adb0c27..9dcccdd 100644
 --- a/chunk-bun-psrb5060.js
 +++ b/chunk-bun-psrb5060.js
 @@ -2788,7 +2788,9 @@ function toSafeNumberPointer(pointer) {
@@ -32,8 +33,17 @@ index adb0c27..82a1d87 100644
    const configuredPath = resolveAssetRootPath(asset.key);
    if (configuredPath !== undefined) {
      return configuredPath;
+@@ -10111,6 +10114,8 @@ class FFIRenderLib2 {
+     return output[0] !== 0;
+   }
+   sessionSetImageResolution(context, session, terminalWidth, terminalHeight, pixelWidth, pixelHeight) {
++    // Termux's terminal reports no pixel size; the native call rejects zero dimensions.
++    if (!pixelWidth || !pixelHeight) return;
+     const handle = encodeContextHandle(context, session);
+     const columns = toSafeFFIU32Length(terminalWidth, "Terminal image columns");
+     const rows = toSafeFFIU32Length(terminalHeight, "Terminal image rows");
 diff --git a/chunk-node-2kafthqr.js b/chunk-node-2kafthqr.js
-index e51e394..e4cf3d2 100644
+index e51e394..2d2df96 100644
 --- a/chunk-node-2kafthqr.js
 +++ b/chunk-node-2kafthqr.js
 @@ -2826,7 +2826,9 @@ function toSafeNumberPointer(pointer) {
@@ -60,3 +70,12 @@ index e51e394..e4cf3d2 100644
    const configuredPath = resolveAssetRootPath(asset.key);
    if (configuredPath !== undefined) {
      return configuredPath;
+@@ -10091,6 +10094,8 @@ class FFIRenderLib2 {
+     return output[0] !== 0;
+   }
+   sessionSetImageResolution(context, session, terminalWidth, terminalHeight, pixelWidth, pixelHeight) {
++    // Termux's terminal reports no pixel size; the native call rejects zero dimensions.
++    if (!pixelWidth || !pixelHeight) return;
+     const handle = encodeContextHandle(context, session);
+     const columns = toSafeFFIU32Length(terminalWidth, "Terminal image columns");
+     const rows = toSafeFFIU32Length(terminalHeight, "Terminal image rows");

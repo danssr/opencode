@@ -19,7 +19,7 @@ base=https://github.com/$repo/releases/download/$tag
 # Pinned hashes of the release assets; update them together with the assets.
 sha_opentui=bd9ff71d94235594babe28376da6cced66cc5b0610ebd9d90820463cd5013322
 sha_bun_pty=6463dd69eb459f433c9d3bc0a96276613a3182f801ec05f5dd4df84acae3a0ef
-sha_cli=c464a859d2e540206fa367dbafe4ae2a7240bcc24c773aa165976e51be276afd
+sha_cli=8af905d6fa4455c4a836724d00be3f74ab03f851f24b05fde31d0bb936fbe9d6
 
 refresh=false
 for arg in "$@"; do
