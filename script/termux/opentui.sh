@@ -65,7 +65,7 @@ if [ -n "$bionic_include" ]; then
   # Bionic's libc/libdl/libm have no default search path. Prefer the NDK stub
   # libs when the user has them; otherwise use the device's own runtime libs.
   lib_dir=${OPENTUI_BIONIC_LIB_DIR:-}
-  for dir in "$PREFIX"/opt/ndk-multilib/sysroot/usr/lib/aarch64-linux-android/"$OPENTUI_ANDROID_API" /system/lib64 /system/lib; do
+  for dir in "$PREFIX"/opt/ndk-multilib/aarch64-linux-android/lib /system/lib64 /system/lib; do
     if [ -z "$lib_dir" ] && [ -e "$dir/libc.so" ]; then
       lib_dir=$dir
     fi
