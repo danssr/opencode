@@ -153,14 +153,21 @@ The full manual checklist, beyond the smoke test:
 
 ## Upstream sync
 
-`dev` stays pristine and fast-forwards from upstream; the android work lives on
-`termux-native` and is rebased at each release.
+The android work lives on `termux-native` and is rebased onto upstream at each
+release. `dev` is the release branch: it tracks upstream plus the repository
+automation (the workflows), so it merges upstream instead of fast-forwarding.
+`termux-native` is rebased, never merged, and a weekly workflow
+(`.github/workflows/termux-sync.yml`, on `dev`) tries the rebase for you and
+opens a PR or issue when it cannot.
 
 ```bash
 git fetch upstream
-git checkout dev && git merge --ff-only upstream/dev
 git checkout termux-native
 git rebase upstream/dev
+
+# after the branch is tested, update the release branch
+git checkout dev && git merge upstream/dev   # upstream changes
+git merge termux-native                      # the android patch set
 ```
 
 Resolve conflicts in the files this fork touches (list below) by keeping the
