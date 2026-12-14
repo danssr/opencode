@@ -95,7 +95,7 @@ jobs:
           if ! gh release view "$TERMUX_RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create "$TERMUX_RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
               --title "OpenCode for Termux (native aarch64)" \
-              --notes "Prebuilt bionic aarch64 artifacts and the APT repository for Termux."
+              --notes "Native OpenCode for Termux (aarch64): the signed APT repository and prebuilt artifacts. Install with script/termux/setup-apt.sh then pkg install opencode; see docs/termux.md."
           fi
           # Ship the CLI compressed: xz takes it from ~240MB to ~69MB (measured).
           xz -6 -T0 -c packages/cli/dist/cli-linux-arm64-android/bin/opencode > dist/opencode-linux-arm64-android.xz
