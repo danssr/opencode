@@ -1,0 +1,104 @@
+name: termux sync
+
+# Keeps termux-native rebased on upstream/dev, without publishing anything.
+# - clean rebase and green checks: force-updates termux-native
+# - clean rebase but red checks: pushes sync/upstream-<date> and opens a PR
+# - conflicts: aborts and opens (or comments on) an issue
+# Releases stay manual: push a v<version>-<revision> tag when you want one.
+on:
+  schedule:
+    - cron: "0 3 * * 1" # Mondays 03:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: termux-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: termux-native
+          fetch-depth: 0
+      - name: Prepare the branch and remotes
+        run: |
+          git checkout -B termux-native origin/termux-native
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add upstream https://github.com/anomalyco/opencode.git
+      - name: Fetch upstream
+        id: upstream
+        run: |
+          git fetch upstream dev
+          behind=$(git rev-list --count HEAD..upstream/dev)
+          echo "behind=$behind" >>"$GITHUB_OUTPUT"
+          echo "upstream is $behind commit(s) ahead"
+      - name: Rebase onto upstream
+        id: rebase
+        if: steps.upstream.outputs.behind != '0'
+        run: |
+          if git rebase upstream/dev; then
+            echo "result=clean" >>"$GITHUB_OUTPUT"
+          else
+            git diff --name-only --diff-filter=U >conflicts.txt || true
+            git rebase --abort
+            echo "result=conflict" >>"$GITHUB_OUTPUT"
+          fi
+      - uses: oven-sh/setup-bun@v2
+        if: steps.rebase.outputs.result == 'clean'
+        with:
+          bun-version: 1.4.4
+      - name: Install dependencies
+        if: steps.rebase.outputs.result == 'clean'
+        run: bun install
+      - name: Check
+        id: check
+        if: steps.rebase.outputs.result == 'clean'
+        run: |
+          if bun run check; then
+            echo "result=pass" >>"$GITHUB_OUTPUT"
+          else
+            echo "result=fail" >>"$GITHUB_OUTPUT"
+          fi
+      - name: Update termux-native
+        if: steps.rebase.outputs.result == 'clean' && steps.check.outputs.result == 'pass'
+        run: |
+          git push --no-verify --force-with-lease origin termux-native
+          echo "Rebased termux-native onto upstream/dev and pushed." >>"$GITHUB_STEP_SUMMARY"
+      - name: Open a PR when checks fail
+        if: steps.rebase.outputs.result == 'clean' && steps.check.outputs.result == 'fail'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch="sync/upstream-$(date -u +%Y%m%d)"
+          git push --no-verify origin "HEAD:refs/heads/$branch" --force
+          body=$(printf 'The weekly upstream rebase is clean but `bun run check` fails.\n\nUpstream commits:\n```\n%s\n```\n' "$(git log --oneline termux-native@{u}..upstream/dev 2>/dev/null || git log --oneline -20 upstream/dev)")
+          existing=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh pr comment "$existing" --body "$body"
+          else
+            gh pr create --base termux-native --head "$branch" \
+              --title "sync: upstream rebase needs fixes ($branch)" --body "$body"
+          fi
+      - name: Report conflicts
+        if: steps.rebase.outputs.result == 'conflict'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Upstream sync conflict"
+          body=$(printf 'Rebasing `termux-native` onto `upstream/dev` failed.\n\nConflicting files:\n```\n%s\n```\n\nResolve locally with `git fetch upstream && git rebase upstream/dev`.\n' "$(cat conflicts.txt)")
+          existing=$(gh issue list --state open --search "$title in:title" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "$body"
+          else
+            gh issue create --title "$title" --body "$body"
+          fi
+          exit 1
