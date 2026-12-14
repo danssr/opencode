@@ -200,9 +200,10 @@ echo ">>> Preparing OpenTUI Zig dependencies"
 (cd "$native_dir" && sh scripts/prepare-zig-deps.sh)
 
 echo ">>> Building libopentui.so for aarch64-linux-android"
-zig_args=(-Doptimize=ReleaseFast -Dlibrary-target=aarch64-linux-android -Dvideo=false)
-[ -n "$libc_conf" ] && zig_args+=(--libc "$libc_conf")
-(cd "$native_dir" && zig build "${zig_args[@]}")
+zig_args="-Doptimize=ReleaseFast -Dlibrary-target=aarch64-linux-android -Dvideo=false"
+[ -n "$libc_conf" ] && zig_args="$zig_args --libc $libc_conf"
+# shellcheck disable=SC2086 # the flag list is intentionally word-split
+(cd "$native_dir" && zig build $zig_args)
 
 built="$native_dir/lib/aarch64-linux-android/libopentui.so"
 [ -f "$built" ] || { echo "error: $built was not produced" >&2; exit 1; }
