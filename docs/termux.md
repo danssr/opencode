@@ -41,7 +41,7 @@ bun install
 
 ## Prebuilt install (no compilation on the device)
 
-The release page <https://github.com/danssr/opencode/releases/tag/termux-native>
+The release page <https://github.com/danssr/opencode/releases/tag/termux>
 holds prebuilt bionic artifacts (OpenTUI renderer, bun-pty library, CLI binary).
 After `bun install` once for `node_modules`:
 
