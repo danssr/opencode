@@ -39,7 +39,8 @@ test("applies input binding edits to the focused textarea", async () => {
     if (!editor || !config) throw new Error("Expected a focused editor and config")
     editor.cursorOffset = 7
     app.mockInput.pressKey("HOME")
-    expect(editor.cursorOffset).toBe(0)
+    // Home moves to the start of the line by default (offset 4 is line 2's start).
+    expect(editor.cursorOffset).toBe(4)
 
     await config.update((draft) => {
       draft.keybinds = {
@@ -56,8 +57,9 @@ test("applies input binding edits to the focused textarea", async () => {
     await config.update((draft) => {
       delete draft.keybinds
     })
+    editor.cursorOffset = 10
     app.mockInput.pressKey("HOME")
-    expect(editor.cursorOffset).toBe(0)
+    expect(editor.cursorOffset).toBe(4)
     expect(app.renderer.currentFocusedEditor).toBe(editor)
     expect(editor.plainText).toBe("aaa\nbbbccc")
   } finally {
