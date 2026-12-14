@@ -26,7 +26,7 @@ stage "$script_dir/launcher.sh" "$PREFIX/bin/opencode-launcher" 755
 wrapper="$PREFIX/bin/opencode.new.$$"
 trap 'rm -f "$wrapper"' EXIT
 cat > "$wrapper" <<EOF
-#!/usr/bin/env bash
+#!$PREFIX/bin/bash
 exec "$PREFIX/bin/opencode-launcher" "$PREFIX/bin/opencode.bin" "\$@"
 EOF
 chmod 755 "$wrapper"

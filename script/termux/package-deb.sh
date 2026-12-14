@@ -44,7 +44,7 @@ else
 fi
 
 cat >"$root/bin/opencode" <<EOF
-#!/usr/bin/env bash
+#!$termux_prefix/bin/bash
 # Installed by the opencode Termux package.
 if [ -f "$termux_prefix/lib/opencode/librust_pty_arm64.so" ]; then
   export BUN_PTY_LIB="\${BUN_PTY_LIB:-$termux_prefix/lib/opencode/librust_pty_arm64.so}"

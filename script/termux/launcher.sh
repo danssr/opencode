@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/data/data/com.termux/files/usr/bin/bash
 # Runs the OpenCode binary with the environment Termux needs.
 set -euo pipefail
 export TMPDIR="${TMPDIR:-$PREFIX/tmp}"
