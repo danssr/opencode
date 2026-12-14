@@ -2,7 +2,7 @@
 
 import { $ } from "bun"
 import { createHash } from "node:crypto"
-import { mkdir, rm } from "fs/promises"
+import { mkdir, readdir, rm, symlink } from "fs/promises"
 import path from "path"
 import { Script } from "@opencode/script"
 import { embed } from "@opencode/script/highlights"
@@ -197,6 +197,7 @@ export default { path: file, sha256: ${JSON.stringify(ripgrep.sha256)} }`
       }))
     },
   }
+  if (item.abi === "android") await linkAndroidIroh()
   const target = targetName(item)
   const name = target.replace(binary, "cli")
   const executablePath = await compileExecutable(item)
@@ -362,4 +363,21 @@ function compileReleaseAssets(release: string) {
     })
   releaseAssets.set(release, pending)
   return pending
+}
+
+// Bun skips optional native packages whose os/cpu don't match the build host,
+// even with --os=* --cpu=*: @number0/iroh-android-arm64 declares os:["android"],
+// so it is stored but never linked on a linux host. Link it from the store so
+// the android bundle can resolve it.
+async function linkAndroidIroh() {
+  const store = path.resolve(dir, "../../node_modules/.bun")
+  const entries = await readdir(store).catch(() => [] as string[])
+  const pkg = entries.find((name) => name.startsWith("@number0+iroh-android-arm64@"))
+  if (!pkg) throw new Error("missing @number0/iroh-android-arm64 in node_modules/.bun; run bun install")
+  const source = path.join(store, pkg, "node_modules/@number0/iroh-android-arm64")
+  const parent = path.resolve(dir, "../core/node_modules/@number0")
+  await mkdir(parent, { recursive: true })
+  const dest = path.join(parent, "iroh-android-arm64")
+  await rm(dest, { recursive: true, force: true })
+  await symlink(path.relative(parent, source), dest)
 }
