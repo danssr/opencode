@@ -57,7 +57,8 @@ script/termux/bun-pty.sh
 
 Both scripts read `PREFIX` (set by Termux), clone the pinned OpenTUI /
 bun-pty sources into `.cache/` and build for `aarch64-linux-android`.
-`opentui.sh` honours `OPENTUI_SRC` and `OPENTUI_BIONIC_INCLUDE`; `bun-pty.sh`
+`opentui.sh` honours `OPENTUI_SRC`, `OPENTUI_BIONIC_INCLUDE`, `OPENTUI_ANDROID_API`
+(defaults to the device's SDK level) and `OPENTUI_BIONIC_LIB_DIR`; `bun-pty.sh`
 honours `BUN_PTY_SRC`, `NDK` and `ANDROID_API`, and on a non-bionic host it only
 builds unless you pass `--install`.
 
