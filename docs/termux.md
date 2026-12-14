@@ -14,7 +14,7 @@ in this repository's CI or on a development host.
 On the Termux device:
 
 ```bash
-pkg install git bun zig rust binutils clang jq openssl coreutils
+pkg install git bun zig rust binutils clang jq openssl coreutils xz-utils
 ```
 
 - `bun` runs the build and tests; the repo pins `bun@1.4.4` (`packageManager`).
@@ -26,6 +26,8 @@ pkg install git bun zig rust binutils clang jq openssl coreutils
   launcher exports as `SSL_CERT_FILE`.
 - `coreutils` provides `timeout`, which `script/termux/smoke.sh` uses to bound
   the TUI startup check (Termux's base install does not include it).
+- `xz-utils` decompresses the CLI artifact downloaded by
+  `script/termux/install-prebuilt.sh` (240MB binary shipped as a ~69MB `.xz`).
 - `ndk-multilib` is only needed for cross builds of bun-pty from a non-aarch64
   host (see `script/termux/bun-pty.sh`).
 

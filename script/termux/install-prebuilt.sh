@@ -4,7 +4,7 @@
 #   https://github.com/danssr/opencode/releases/tag/termux
 #
 # Requires: git clone of this fork with `bun install` done once (for node_modules),
-# curl, sha256sum and PREFIX (set by Termux).
+# curl, sha256sum, xz and PREFIX (set by Termux).
 #
 # Usage: bash script/termux/install-prebuilt.sh [--refresh]
 #   --refresh  re-download even when the cached file already matches its hash
@@ -19,7 +19,7 @@ base=https://github.com/$repo/releases/download/$tag
 # Pinned hashes of the release assets; update them together with the assets.
 sha_opentui=bd9ff71d94235594babe28376da6cced66cc5b0610ebd9d90820463cd5013322
 sha_bun_pty=6463dd69eb459f433c9d3bc0a96276613a3182f801ec05f5dd4df84acae3a0ef
-sha_cli=dd63b4ce3a5ea76ccbc0a03d03f7358f20aeaf97328b2480d63e3fc84fd4347b
+sha_cli=868850a44ce462ac0fe431a07e49ed675384bffd780ad49b818c6870f1b142e0
 
 refresh=false
 for arg in "$@"; do
@@ -44,9 +44,11 @@ fetch() { # <asset name> <sha256>
   [ "$actual" = "$2" ] || { echo "error: sha256 mismatch for $1: got $actual, want $2" >&2; exit 1; }
 }
 
+command -v xz >/dev/null || { echo "error: xz is required (pkg install xz-utils)" >&2; exit 1; }
+
 fetch libopentui.so "$sha_opentui"
 fetch librust_pty_arm64.so "$sha_bun_pty"
-fetch opencode-linux-arm64-android "$sha_cli"
+fetch opencode-linux-arm64-android.xz "$sha_cli"
 
 echo ">>> Installing the OpenTUI renderer"
 mkdir -p "$PREFIX/lib/opentui"
@@ -61,8 +63,10 @@ chmod 755 "$pty_dir/librust_pty_arm64.so"
 
 echo ">>> Installing the CLI"
 mkdir -p "$repo_root/packages/cli/dist/cli-linux-arm64-android/bin"
-cp "$work/opencode-linux-arm64-android" "$repo_root/packages/cli/dist/cli-linux-arm64-android/bin/opencode"
-chmod 755 "$repo_root/packages/cli/dist/cli-linux-arm64-android/bin/opencode"
+binary="$repo_root/packages/cli/dist/cli-linux-arm64-android/bin/opencode"
+xz -dc "$work/opencode-linux-arm64-android.xz" >"$binary.new"
+chmod 755 "$binary.new"
+mv -f "$binary.new" "$binary"
 "$repo_root/script/termux/install.sh"
 
 echo ">>> Installed. Run: opencode"
