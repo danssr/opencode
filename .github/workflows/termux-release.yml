@@ -58,7 +58,8 @@ jobs:
         run: |
           mkdir -p native
           gh release download "$TERMUX_RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
-            --pattern libopentui.so --pattern librust_pty_arm64.so --dir native
+            --pattern libopentui.so --pattern librust_pty_arm64.so \
+            --pattern opencode-pty-android-arm64 --dir native
       - name: Build the android CLI
         working-directory: packages/cli
         env:
@@ -79,6 +80,7 @@ jobs:
           OPENCODE_BIN: packages/cli/dist/cli-linux-arm64-android/bin/opencode
           LIBOPENTUI_SO: native/libopentui.so
           LIBRUST_PTY_SO: native/librust_pty_arm64.so
+          PTY_BIN: native/opencode-pty-android-arm64
         run: |
           [ -n "$APT_GPG_PRIVATE_KEY" ] || { echo "error: APT_GPG_PRIVATE_KEY is not set" >&2; exit 1; }
           export GNUPGHOME=$(mktemp -d)
