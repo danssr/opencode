@@ -39,6 +39,20 @@ git checkout android-native
 bun install
 ```
 
+## Prebuilt install (no compilation on the device)
+
+The release page <https://github.com/danssr/opencode-native/releases/tag/termux-native>
+holds prebuilt bionic artifacts (OpenTUI renderer, bun-pty library, CLI binary).
+After `bun install` once for `node_modules`:
+
+```bash
+bash script/termux/install-prebuilt.sh          # verifies sha256 and installs everything
+bash script/termux/install-prebuilt.sh --refresh  # force a re-download
+opencode
+```
+
+Skip the Build section below when using this.
+
 ## Build
 
 The build target is `linux-arm64-android` (the compile target is Bun's
