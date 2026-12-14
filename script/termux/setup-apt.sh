@@ -13,7 +13,7 @@ set -euo pipefail
 repo=danssr/opencode
 tag=termux
 key_url=https://raw.githubusercontent.com/$repo/termux-native/apt/opencode-termux.gpg
-key_sha256=6edf27c5de7b81b1c368289b342a3a0f83b699b0cf604c1b4c77c5d42e049865
+key_sha256=00bac203d94644908579359a09ec534e461d36e0fcba5095761dc615a631182a
 key_file=$PREFIX/etc/apt/keyrings/opencode-termux.gpg
 source_file=$PREFIX/etc/apt/sources.list.d/opencode-termux.list
 source_line="deb [signed-by=$key_file arch=aarch64] https://github.com/$repo/releases/download/$tag/ ./"
