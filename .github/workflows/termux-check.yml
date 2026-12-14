@@ -1,0 +1,42 @@
+name: termux check
+
+# Host-verifiable checks for the Termux/Android patch set. Device behaviour
+# (seccomp, bionic dlopen, PTY) is verified manually with script/termux/smoke.sh.
+on:
+  pull_request:
+    branches: [dev]
+  push:
+    branches: [termux-native]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: termux-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - name: Install dependencies
+        run: bun install
+      - name: Lint and typecheck
+        run: bun run check
+      - name: Build the android CLI
+        working-directory: packages/cli
+        run: |
+          OPENCODE_TARGET=linux-arm64-android bun run script/build.ts --skip-web-ui
+          file dist/cli-linux-arm64-android/bin/opencode
+      - name: Upload the android CLI
+        uses: actions/upload-artifact@v4
+        with:
+          name: opencode-linux-arm64-android
+          path: packages/cli/dist/cli-linux-arm64-android/bin/opencode
+          if-no-files-found: error
