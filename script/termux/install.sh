@@ -8,10 +8,27 @@ script_dir=$(cd "$(dirname "$0")" && pwd)
 binary="$script_dir/../../packages/cli/dist/cli-linux-arm64-android/bin/opencode"
 
 mkdir -p "$PREFIX/bin"
-cp "$binary" "$PREFIX/bin/opencode.bin"
-cp "$script_dir/launcher.sh" "$PREFIX/bin/opencode-launcher"
-cat > "$PREFIX/bin/opencode" <<EOF
+
+# Replace files by rename, never by writing over a running executable
+# (cp/truncate on a busy binary fails with "Text file busy"; rename does not).
+stage() { # <source> <destination> <mode>
+  tmp="$2.new.$$"
+  trap 'rm -f "$tmp"' EXIT
+  cp "$1" "$tmp"
+  chmod "$3" "$tmp"
+  mv -f "$tmp" "$2"
+  trap - EXIT
+}
+
+stage "$binary" "$PREFIX/bin/opencode.bin" 755
+stage "$script_dir/launcher.sh" "$PREFIX/bin/opencode-launcher" 755
+
+wrapper="$PREFIX/bin/opencode.new.$$"
+trap 'rm -f "$wrapper"' EXIT
+cat > "$wrapper" <<EOF
 #!/usr/bin/env bash
 exec "$PREFIX/bin/opencode-launcher" "$PREFIX/bin/opencode.bin" "\$@"
 EOF
-chmod +x "$PREFIX/bin/opencode.bin" "$PREFIX/bin/opencode-launcher" "$PREFIX/bin/opencode"
+chmod 755 "$wrapper"
+mv -f "$wrapper" "$PREFIX/bin/opencode"
+trap - EXIT
