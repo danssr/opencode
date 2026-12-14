@@ -10,8 +10,8 @@ pending. Remaining, on a Termux device, per `docs/termux.md`:
 - [ ] TUI startup, prompt round-trip, shell tool (PTY), file edit + watcher event, web fetch, `opencode service status`
 
 No on-device result has been recorded yet.
-Fork: `danssr/opencode-native` (fork of `anomalyco/opencode`, default branch `dev`)
-Work branch: `android-native`
+Fork: `danssr/opencode` (fork of `anomalyco/opencode`, default branch `dev`)
+Work branch: `termux-native`
 
 ## Intent
 
@@ -223,9 +223,9 @@ package is out of scope for v1.
 
 ### Sync strategy
 
-- `upstream` remote -> `anomalyco/opencode`; `origin` -> `danssr/opencode-native`.
+- `upstream` remote -> `anomalyco/opencode`; `origin` -> `danssr/opencode`.
 - `dev` stays pristine (fast-forward from upstream). Our work lives on
-  `android-native` as a small series of commits (target entry, bindings,
+  `termux-native` as a small series of commits (target entry, bindings,
   OpenTUI build, launcher), rebased onto upstream `dev` at each release.
 - For upstreamable fixes (e.g. accepting an android target, watcher mapping),
   open PRs upstream so the patch set shrinks over time.

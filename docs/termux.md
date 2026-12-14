@@ -35,7 +35,7 @@ Clone the fork and the upstream remote used for rebasing:
 git clone https://github.com/danssr/opencode opencode-native
 cd opencode-native
 git remote add upstream https://github.com/anomalyco/opencode
-git checkout android-native
+git checkout termux-native
 bun install
 ```
 
@@ -152,12 +152,12 @@ The full manual checklist, beyond the smoke test:
 ## Upstream sync
 
 `dev` stays pristine and fast-forwards from upstream; the android work lives on
-`android-native` and is rebased at each release.
+`termux-native` and is rebased at each release.
 
 ```bash
 git fetch upstream
 git checkout dev && git merge --ff-only upstream/dev
-git checkout android-native
+git checkout termux-native
 git rebase upstream/dev
 ```
 
@@ -173,7 +173,7 @@ script/termux/launcher.test.sh
 ```
 
 Pushing a rebase rewrites history: `git push --force-with-lease origin
-android-native`.
+termux-native`.
 
 ## Patch inventory
 

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Build the real OpenCode CLI natively for Termux/Android aarch64 (bionic), from our fork `danssr/opencode-native`, as a small patch set that rebases onto upstream.
+**Goal:** Build the real OpenCode CLI natively for Termux/Android aarch64 (bionic), from our fork `danssr/opencode`, as a small patch set that rebases onto upstream.
 
 **Architecture:** Add an android target to the existing Bun compile pipeline (`packages/cli/script/build.ts`) modelled as `os: "linux", abi: "android"`, widen runtime platform checks to accept `process.platform === "android"`, map each native dependency to its bionic/static variant, build `libopentui.so` for bionic, and ship a launcher that sets the Termux environment. The build target string is `bun-linux-aarch64-android` (Bun's own asset name; the compile pipeline already derives `bun-<arch>-<abi>` names).
 
@@ -10,13 +10,13 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-13-android-termux-native-design.md`
 
-**Repo/branch:** `/home/deus/hyperion/opencode-native`, branch `android-native` (from `dev`). Baseline commit `48c04aa5ba` on `dev` at the time of writing.
+**Repo/branch:** `/home/deus/hyperion/opencode-native`, branch `termux-native` (from `dev`). Baseline commit `48c04aa5ba` on `dev` at the time of writing.
 
 ## Global Constraints
 
 - Only aarch64 Android; no 32-bit, no x86.
 - Do not change existing targets' output: linux glibc/musl, darwin, win32 builds must be byte-identical in behavior.
-- Keep `dev` pristine; all work on `android-native`, one logical change per commit, conventional commit messages (`type(scope): summary`), branch name `android-native` (max three words, hyphenated, per AGENTS.md).
+- Keep `dev` pristine; all work on `termux-native`, one logical change per commit, conventional commit messages (`type(scope): summary`), branch name `termux-native` (max three words, hyphenated, per AGENTS.md).
 - Runtime checks accept `process.platform === "android"`; the compile target stays `linux`-named (`opencode-linux-arm64-android`, `bun-linux-aarch64-android`).
 - Never run tests from repo root; run from package directories (`packages/core`, `packages/cli`).
 - No `.changeset` files; no generated client files edited by hand.
@@ -466,7 +466,7 @@ On Termux: build all native pieces (`opentui.sh`, `bun-pty.sh`), run `cd package
 
 - [ ] **Step 2: Write `docs/termux.md`**
 
-Include the exact commands, the environment variables, and the rebase procedure: `git fetch upstream && git rebase upstream/dev android-native`, resolving conflicts in the files touched by Tasks 1-10.
+Include the exact commands, the environment variables, and the rebase procedure: `git fetch upstream && git rebase upstream/dev termux-native`, resolving conflicts in the files touched by Tasks 1-10.
 
 - [ ] **Step 3: Commit**
 
