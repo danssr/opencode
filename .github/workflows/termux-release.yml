@@ -1,0 +1,107 @@
+name: termux release
+
+# Builds the Termux CLI and refreshes the flat APT repository published on the
+# `termux` release. Run by pushing a version tag (v<version>-<revision>) or
+# manually. The native libraries (libopentui.so, librust_pty_arm64.so) are
+# reused from the current release assets; rebuild them with
+# script/termux/opentui.sh and bun-pty.sh on a bionic host when their pins
+# change, and upload them with `gh release upload termux ... --clobber`.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Package version, e.g. 2.5.1-1"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: termux-release
+  cancel-in-progress: false
+
+env:
+  TERMUX_RELEASE_TAG: termux
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+      - name: Resolve the version
+        id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          version="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
+          case "$version" in
+            [0-9]*-[0-9]*) ;;
+            *) echo "error: expected <version>-<revision>, got '$version'" >&2; exit 1 ;;
+          esac
+          echo "version=${version%-*}" >>"$GITHUB_OUTPUT"
+          echo "revision=${version##*-}" >>"$GITHUB_OUTPUT"
+          echo "package=$version" >>"$GITHUB_OUTPUT"
+      - name: Install dependencies
+        run: bun install
+      - name: Lint and typecheck
+        run: bun run check
+      - name: Fetch the native libraries from the current release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p native
+          gh release download "$TERMUX_RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern libopentui.so --pattern librust_pty_arm64.so --dir native
+      - name: Build the android CLI
+        working-directory: packages/cli
+        env:
+          OPENCODE_VERSION: ${{ steps.version.outputs.version }}
+          OPENCODE_CHANNEL: latest
+        run: |
+          OPENCODE_TARGET=linux-arm64-android bun run script/build.ts --skip-web-ui
+          file dist/cli-linux-arm64-android/bin/opencode
+      - name: Package the deb and the APT index
+        id: package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APT_GPG_PRIVATE_KEY: ${{ secrets.APT_GPG_PRIVATE_KEY }}
+          APT_GPG_PASSPHRASE: ${{ secrets.APT_GPG_PASSPHRASE }}
+          OPENCODE_DEB_VERSION: ${{ steps.version.outputs.version }}
+          OPENCODE_DEB_REVISION: ${{ steps.version.outputs.revision }}
+          OPENCODE_DEB_OUTPUT: dist
+          OPENCODE_BIN: packages/cli/dist/cli-linux-arm64-android/bin/opencode
+          LIBOPENTUI_SO: native/libopentui.so
+          LIBRUST_PTY_SO: native/librust_pty_arm64.so
+        run: |
+          [ -n "$APT_GPG_PRIVATE_KEY" ] || { echo "error: APT_GPG_PRIVATE_KEY is not set" >&2; exit 1; }
+          export GNUPGHOME=$(mktemp -d)
+          trap 'gpgconf --kill all 2>/dev/null || true; rm -rf "$GNUPGHOME"' EXIT
+          printf '%s' "$APT_GPG_PRIVATE_KEY" | gpg --batch --import
+          key=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')
+          script/termux/package-deb.sh
+          script/termux/apt-index.sh dist --key "$key"
+          echo "deb=$(ls dist/*.deb)" >>"$GITHUB_OUTPUT"
+      - name: Publish the release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$TERMUX_RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TERMUX_RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "OpenCode for Termux (native aarch64)" \
+              --notes "Prebuilt bionic aarch64 artifacts and the APT repository for Termux."
+          fi
+          gh release upload "$TERMUX_RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --clobber \
+            "${{ steps.package.outputs.deb }}" \
+            dist/Packages dist/Packages.gz dist/Release dist/Release.gpg dist/InRelease \
+            packages/cli/dist/cli-linux-arm64-android/bin/opencode
+      - name: Summary
+        run: |
+          echo "Published ${{ steps.version.outputs.package }} to the $TERMUX_RELEASE_TAG release." >>"$GITHUB_STEP_SUMMARY"
+          echo "Termux: pkg install opencode (after script/termux/setup-apt.sh)" >>"$GITHUB_STEP_SUMMARY"
